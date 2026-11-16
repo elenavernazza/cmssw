@@ -907,3 +907,47 @@ def BTVCustomNanoAOD_allPF(process):
     )
     BTVCustomNanoAOD_base(process, btvNano_switch)
     return process
+
+
+def addBsTauTauUParT(process):
+    process = update_jets_AK4(process)
+
+    process.customBsTauTauUParTTask = cms.Task()
+    process.schedule.associate(process.customBsTauTauUParTTask)
+    process.bsTauTauUParTExtTable = cms.EDProducer(
+        "SimplePATJetFlatTableProducer",
+        src=jetPuppiTable.src,
+        cut=jetPuppiTable.cut,
+        name=jetPuppiTable.name,
+        doc=jetPuppiTable.doc,
+        singleton=cms.bool(False),
+        extension=cms.bool(True),
+        variables=cms.PSet(
+            btagUParTRegBkg=Var(
+                "bDiscriminator('pfMyUParTMassRegressionJetTags:bkg')",
+                float,
+                precision=10,
+                doc="UParT regression-model background probability",
+            ),
+            btagUParTRegDiTauE=Var(
+                "bDiscriminator('pfMyUParTMassRegressionJetTags:ditaue')",
+                float,
+                precision=10,
+                doc="UParT regression-model electronic ditau probability",
+            ),
+            btagUParTRegDiTauH=Var(
+                "bDiscriminator('pfMyUParTMassRegressionJetTags:ditauh')",
+                float,
+                precision=10,
+                doc="UParT regression-model hadronic ditau probability",
+            ),
+            btagUParTRegDiTauMu=Var(
+                "bDiscriminator('pfMyUParTMassRegressionJetTags:ditaumu')",
+                float,
+                precision=10,
+                doc="UParT regression-model muonic ditau probability",
+            ),
+        ),
+    )
+    process.customBsTauTauUParTTask.add(process.bsTauTauUParTExtTable)
+    return process
